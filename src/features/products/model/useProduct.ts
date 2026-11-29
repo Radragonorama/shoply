@@ -9,23 +9,37 @@ export function useProduct(id: number) {
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
+    let isActive = true;
+
     async function loadProduct() {
+      setIsLoading(true);
+      setError(null);
+
       try {
-        setError(null);
         const product = await getProductById(id);
-        setProduct(product);
+        if (isActive) {
+          setProduct(product);
+        }
       } catch (error) {
-        if (error instanceof Error) {
-          setError(error);
-        } else {
-          setError(new Error(String(error)));
+        if (isActive) {
+          if (error instanceof Error) {
+            setError(error);
+          } else {
+            setError(new Error(String(error)));
+          }
         }
       } finally {
-        setIsLoading(false);
+        if (isActive) {
+          setIsLoading(false);
+        }
       }
     }
 
     loadProduct();
+
+    return () => {
+      isActive = false;
+    };
   }, [id]);
 
   return {
