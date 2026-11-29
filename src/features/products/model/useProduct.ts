@@ -12,6 +12,7 @@ export function useProduct(id: number) {
     let isActive = true;
 
     async function loadProduct() {
+      setProduct(null);
       setIsLoading(true);
       setError(null);
 
